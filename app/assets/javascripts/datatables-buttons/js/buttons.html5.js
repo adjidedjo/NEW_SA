@@ -554,11 +554,9 @@ function _addToZip( zip, obj ) {
 				str = str.replace( /_dt_b_namespace_token_/g, ':' );
 			}
 
-			// Both IE and Edge will put empty name space attributes onto the
-			// rows and columns making them useless
+			// Strip any empty namespace attributes injected by browser XMLSerializers
 			str = str
-				.replace( /<row xmlns="" /g, '<row ' )
-				.replace( /<cols xmlns="">/g, '<cols>' );
+				.replace( /\s+xmlns=""/g, '' );
 
 			zip.file( name, str );
 		}
@@ -576,7 +574,10 @@ function _addToZip( zip, obj ) {
  * @return {node}            Created node
  */
 function _createNode( doc, nodeName, opts ) {
-	var tempNode = doc.createElement( nodeName );
+	var ns = doc.documentElement && doc.documentElement.namespaceURI;
+	var tempNode = ns && doc.createElementNS ?
+		doc.createElementNS( ns, nodeName ) :
+		doc.createElement( nodeName );
 
 	if ( opts ) {
 		if ( opts.attr ) {
@@ -589,7 +590,7 @@ function _createNode( doc, nodeName, opts ) {
 			});
 		}
 
-		if( opts.text ) {
+		if( opts.text !== undefined && opts.text !== null ) {
 			tempNode.appendChild( doc.createTextNode( opts.text ) );
 		}
 	}
@@ -674,7 +675,7 @@ var excelStrings = {
 		'</worksheet>',
 
 	"xl/styles.xml":
-		'<?xml version="1.0" encoding="UTF-8"?>'+
+		'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
 		'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac">'+
 			'<fonts count="5" x14ac:knownFonts="1">'+
 				'<font>'+
@@ -706,7 +707,9 @@ var excelStrings = {
 				'<fill>'+
 					'<patternFill patternType="none" />'+
 				'</fill>'+
-				'<fill/>'+ // Excel appears to use this as a dotted background regardless of values
+				'<fill>'+ // Excel appears to use this as a dotted background regardless of values
+					'<patternFill patternType="gray125" />'+
+				'</fill>'+
 				'<fill>'+
 					'<patternFill patternType="solid">'+
 						'<fgColor rgb="FFD9D9D9" />'+
@@ -721,13 +724,13 @@ var excelStrings = {
 				'</fill>'+
 				'<fill>'+
 					'<patternFill patternType="solid">'+
-						'<fgColor rgb="ffc6efce" />'+
+						'<fgColor rgb="FFC6EFCE" />'+
 						'<bgColor indexed="64" />'+
 					'</patternFill>'+
 				'</fill>'+
 				'<fill>'+
 					'<patternFill patternType="solid">'+
-						'<fgColor rgb="ffc6cfef" />'+
+						'<fgColor rgb="FFC6CFEF" />'+
 						'<bgColor indexed="64" />'+
 					'</patternFill>'+
 				'</fill>'+
@@ -1163,7 +1166,8 @@ DataTable.ext.buttons.excelHtml5 = {
 		var zip = new jszip();
 		var zipConfig = {
 			type: 'blob',
-			mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+			mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			compression: 'DEFLATE'
 		};
 
 		_addToZip( zip, xlsx );

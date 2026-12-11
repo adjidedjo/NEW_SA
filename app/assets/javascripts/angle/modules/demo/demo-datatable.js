@@ -299,6 +299,15 @@
         }
     });
     
+    var getExcelExportTitle = function ($table) {
+        var customTitle = $table.data('export-title');
+        if (customTitle) {
+            return String(customTitle);
+        }
+        var heading = $('.content-heading').first().clone().find('small').remove().end().text().replace(/\s+/g, ' ').trim();
+        return heading || $('title').text() || 'Export';
+    };
+
     $('#table-revenue-products').dataTable({
         'paging':   true,  // Table pagination
         'ordering': true,  // Column ordering
@@ -339,7 +348,7 @@
         dom: '<"html5buttons"B>frtip',
         buttons: [
             {extend: 'csv',   className: 'btn-sm' },
-            {extend: 'excel', className: 'btn-sm', title: 'XLS-File'},
+            {extend: 'excel', className: 'btn-sm', title: function () { return getExcelExportTitle($('#table-revenue-products')); }},
             {extend: 'pdf',   className: 'btn-sm', title: $('title').text() },
             {extend: 'print', className: 'btn-sm' }
         ]
