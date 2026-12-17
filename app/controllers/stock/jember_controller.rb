@@ -32,6 +32,11 @@ class Stock::JemberController < ApplicationController
       @stock = Stock::JdeItemAvailability.stock_real_jde_web(@branch_plant, brand_code(@brand_param))
       @state = "NORMAL"
       @inner_template = "stock/template_stock/stock_normal"
+    when 'ras'
+      ras_branch_plant = @brand_param == 'ROYAL' ? "1106206" : "1106106"
+      @stock = Stock::JdeItemAvailability.stock_real_jde_web(ras_branch_plant, brand_code(@brand_param))
+      @state = "RAS"
+      @inner_template = "stock/template_stock/stock_normal"
     when 'display'
       @stock = Stock::ItemAvailability.stock_display_report(@branch_plant + "D", brand_code(@brand_param))
       @state = "DISPLAY"
